@@ -2,10 +2,11 @@
 <html><head><meta charset="utf-8"><title>cg_terrain_mixtape</title>
 <meta name="claude:search" content="A map toy for laying out game biomes along one noise. Edit a tape of regions, warp it, drag and zoom the map, and save or load presets as comma separated lists.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{--bg:#d9d5cc;--fg:#e8e4da;--metal:#2a2825;--plate:#353330;--line:#55514a;--lit:#ffb02e}
+<link rel="stylesheet" href="https://cgponkotsu.github.io/cg-benches-ui/cg.css">
+<style>/* only what this gadget does differently from cg.css */
+:root{--fs:11px;--bg:#d9d5cc}
 @media(prefers-color-scheme:dark){:root{--bg:#111010}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:11px ui-monospace,monospace;display:flex;flex-wrap:wrap}
+body{display:flex;flex-wrap:wrap}
 #view{flex:1 1 380px;width:0;min-width:300px;height:100vh;position:sticky;top:0;overflow:hidden}
 #view canvas{position:absolute;inset:0;width:100%;height:100%}#map{touch-action:none;cursor:crosshair}#over{pointer-events:none}
 #rule{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#rline{stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px #000)}#rtext{fill:#fff;stroke:#000;stroke-width:3;paint-order:stroke;font-size:13px;text-anchor:middle}
@@ -17,66 +18,32 @@
 #tools{position:absolute;right:8px;top:8px;display:flex;gap:4px}#tools button{background:var(--metal)}#tools button[aria-pressed=true]{background:var(--lit);color:#000}
 #tip{white-space:pre;position:absolute;pointer-events:none;background:var(--metal);border:1px solid var(--line);border-radius:3px;padding:2px 6px}
 aside{flex:1 1 470px;max-width:540px;min-width:0;padding:6px}
-.rack{background:var(--metal);border:1px solid #000;border-radius:5px;padding:5px 12px;margin-bottom:6px;position:relative;min-width:0}
-.rack:before,.rack:after{content:"";position:absolute;top:6px;bottom:6px;width:5px;left:4px;background:radial-gradient(circle,#999 40%,#0000 45%) top/5px 5px no-repeat,radial-gradient(circle,#999 40%,#0000 45%) bottom/5px 5px no-repeat}
-.rack:after{left:auto;right:4px}h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px;color:#a9a397}
-.top{display:flex;flex-wrap:wrap;column-gap:6px}.top>.rack{display:flex;flex-direction:column}#world{margin:auto 0;display:grid;grid-template-columns:repeat(2,1fr);justify-items:center;row-gap:5px}.play{display:flex;gap:6px}.play .knobs{flex:1;flex-wrap:nowrap}#rolls{display:flex;flex-direction:column;gap:2px;text-align:center;color:#a9a397}#rolls button{padding:0 4px;margin:0 0 1px;box-shadow:0 1px #000}.top>.rack:first-child{flex:1 1 100px}.top>.rack{flex:3 1 320px}
-.knobs,.r{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.knobs{justify-content:space-around;align-items:flex-start;gap:4px 2px}
-.knob{width:42px;text-align:center;user-select:none;font-size:10px;line-height:1.15}
-.dial{width:28px;height:28px;margin:0 auto 2px;border-radius:50%;background:radial-gradient(#55514b 55%,#1a1917 60%);border:2px solid #000;touch-action:none;cursor:ns-resize;position:relative;transform:rotate(var(--a))}
-.dial:after{content:"";position:absolute;left:50%;top:1px;width:2px;height:9px;margin-left:-1px;background:var(--lit)}
-.dial:focus-visible{outline:2px solid var(--lit)}
-button,input[type=text],textarea{font:inherit;color:inherit;background:var(--plate);border:1px solid #000;border-radius:3px;padding:3px 6px}
-button{cursor:pointer;box-shadow:inset 0 1px #fff2,0 2px #000;margin-bottom:2px}button:active{transform:translateY(2px);box-shadow:none}
-button.on{background:var(--lit);color:#000}
-.flip{display:flex;flex-direction:column;align-items:center;gap:2px;width:48px;font-size:10px;user-select:none}
-.flip span{cursor:pointer;color:#77726a}.flip span.on{color:var(--fg)}
-.flip button{width:18px;height:32px;border-radius:9px;padding:0;margin:0;position:relative;background:#111;box-shadow:none}.flip button:active{transform:none}
-.flip button:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--lit)}
-.flip button[aria-checked=true]:after{top:16px}
-summary{cursor:pointer;margin:6px 0 2px}
-.join{flex:none;align-self:center;width:15px;padding:6px 0;font-size:11px}.join.on{background:var(--lit);color:#000}
-.y{display:flex;gap:3px;align-items:center;justify-content:center;color:#a9a397}.y input{width:36px;padding:1px;text-align:center;font:inherit;color:inherit;background:#0003;border:1px solid #000;border-radius:3px;-moz-appearance:textfield}.y input::-webkit-inner-spin-button{display:none}.tc .r button.solo{width:auto;min-width:44px}button.solo[aria-pressed=true]{background:var(--lit);color:#000}#fadebox{margin:2px 0 4px}#fadebox .r{justify-content:space-between}#curve{display:block;width:100%;max-width:420px;height:172px;border:1px solid #000;border-radius:3px;touch-action:none;cursor:crosshair;margin:4px 0}#fadenote{color:#a9a397;font-size:10px}
-#tabs{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px}
-.tc{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--plate);border:1px solid #000;border-radius:3px;padding:4px 2px}
-.tc.on{background:#514e47}.tc button.art{width:58px;padding:1px 0;font-size:10px}.tc.held{outline:2px solid var(--lit)}.tc.held .grip{cursor:grabbing}
-.tc input[type=text]{width:52px;padding:1px 2px;text-align:center}.tc input::placeholder{color:var(--fg)}
-.tc .r{gap:1px;flex-wrap:nowrap}.tc .r button{width:18px;padding:0}.tc .r.io button{width:30px;font-size:10px}.tc span{color:#a9a397;font-size:10px}
-.tc.add{justify-content:center;gap:8px;position:sticky;right:0}.tc.add button{width:54px}.tc.add button:first-child{font-size:18px}
-#singles{position:absolute;left:8px;top:8px;background:var(--metal)}
-#tape{display:flex;gap:3px;overflow-x:auto;padding-bottom:6px}
-.ch{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--plate);border:1px solid #000;border-radius:3px;padding:4px 2px}
-.ch input[type=text]{width:48px;padding:1px 2px;text-align:center}.ch .r{gap:1px;flex-wrap:nowrap}.ch .r button{width:17px;padding:0}button:disabled{opacity:.35;cursor:default}
-.ch .chip{width:44px;height:16px;padding:0}.grip{align-self:stretch;height:11px;cursor:grab;touch-action:none;background:repeating-linear-gradient(#0000 0 2px,#77726a 2px 3px) center/24px 9px no-repeat}
-.ch.held{outline:2px solid var(--lit)}.ch.held .grip{cursor:grabbing}.plus{flex:none;width:34px;font-size:18px;position:sticky;right:0}
-dialog{background:var(--metal);color:var(--fg);border:1px solid #000;border-radius:6px;padding:12px;width:260px;box-shadow:0 8px 30px #000a}dialog::backdrop{background:none}
-@media(min-width:781px){dialog{margin-right:12px}}
-dialog form{display:flex;flex-direction:column;gap:8px}#pnow{height:28px;border:1px solid #000;border-radius:3px}
-dialog label{display:flex;align-items:center;gap:8px}dialog input[type=range]{flex:1;min-width:0;appearance:none;height:14px;border:1px solid #000;border-radius:3px}
-dialog input[type=range]::-webkit-slider-thumb{appearance:none;width:9px;height:22px;border-radius:2px;border:2px solid #000;background:#eee}
-dialog input[type=range]::-moz-range-thumb{width:7px;height:20px;border-radius:2px;border:2px solid #000;background:#eee}
-#phex{width:100%}
-#bin{position:fixed;left:12px;top:44px;margin:0;width:272px;padding:6px;z-index:3}#binbar{display:flex;justify-content:space-between;align-items:center;cursor:move;touch-action:none;margin-bottom:4px}#binbar h2{margin:0}
-#crate{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:236px;overflow-y:auto;color:#a9a397}#crate:not(:has(.single)){display:block}
-.single{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--plate);color:var(--fg);border:1px solid #000;border-radius:3px;padding:3px 2px;cursor:grab;user-select:none;touch-action:pan-y;min-width:0}
-.single i{width:40px;height:16px;border:1px solid #000;border-radius:2px}.single span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px}.single button{padding:0 6px;margin:0}
-.ghost{position:fixed;z-index:9;pointer-events:none;background:var(--metal);border:3px solid;border-radius:3px;padding:3px 8px}
-.slot{flex:none;width:4px;border-radius:2px;background:var(--lit);box-shadow:0 0 8px var(--lit)}dialog .r{justify-content:flex-end}
-:is(.ch,.tc) input[type=range]{writing-mode:vertical-lr;direction:rtl;appearance:none;width:30px;height:96px;margin:2px 0;background:linear-gradient(#000,#000) center/4px 100% no-repeat}
-:is(.ch,.tc) input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:16px;border-radius:2px;border:1px solid #000;background:linear-gradient(#777 45%,var(--lit) 45% 55%,#555 55%)}
-:is(.ch,.tc) input[type=range]::-moz-range-thumb{width:30px;height:16px;border-radius:2px;border:1px solid #000;background:#777}
-textarea{width:100%;height:80px}
-#box{width:min(560px,94vw)}#box textarea{height:50vh;margin-bottom:6px;white-space:pre}
-.lfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.lfo h2{margin:0;font-size:14px}.lfo .knobs{gap:10px}.lfo .knob{width:52px}
-select{font:inherit;color:var(--lit);background:#111;border:1px solid #000;border-radius:3px;padding:3px;max-width:150px}
-@media(max-width:780px){#view{flex-basis:100%;width:100%;height:48vh;z-index:1}aside{max-width:none}}
-#brush{position:fixed;left:12px;top:12px;margin:0;width:312px;padding:8px 12px;z-index:4}#brushbar{display:flex;justify-content:space-between;align-items:center;cursor:move;touch-action:none;margin-bottom:4px}#brushbar h2{margin:0}
-#cell{display:block;width:100%;aspect-ratio:1;border:1px solid #000;border-radius:3px;touch-action:none;cursor:crosshair}
-#brush .r{justify-content:space-between;margin-top:6px}#brush label{display:flex;gap:8px;margin-top:4px}#brush label span{width:34px}
-#brush input[type=range]{height:14px;background:linear-gradient(#000,#000) center/100% 4px no-repeat}
-#brush input::-webkit-slider-thumb{background:linear-gradient(90deg,#777 45%,var(--lit) 45% 55%,#555 55%);width:14px;height:20px;border:1px solid #000}
-#brush button.on{background:var(--lit);color:#000}#brushnote{color:#a9a397;font-size:10px;margin-top:4px}
+.top{display:flex;flex-wrap:wrap;column-gap:6px}.top>.rack{display:flex;flex-direction:column;flex:3 1 320px}.top>.rack:first-child{flex:1 1 100px}
+#world{margin:auto 0;display:grid;grid-template-columns:repeat(2,1fr);justify-items:center;row-gap:5px}
+.play{display:flex;gap:6px}.play .knobs{flex:1;flex-wrap:nowrap}
+#rolls{display:flex;flex-direction:column;gap:2px;text-align:center;color:var(--dim)}#rolls button{padding:0 4px;margin:0 0 1px;box-shadow:0 1px #000}
+.knob{width:42px}.lfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.lfo h2{margin:0;font-size:14px}.lfo .knobs{gap:10px}.lfo .knob{width:52px}.lfo select{max-width:150px}
+input[type=text],textarea{color:var(--fg);background:var(--plate)}
+.join{flex:none;align-self:center;width:15px;padding:6px 0}
+.y{gap:3px;margin:0;justify-content:center;color:var(--dim)}.y input{flex:none;width:36px;padding:1px;text-align:center;color:inherit;background:#0003;-moz-appearance:textfield}.y input::-webkit-inner-spin-button{display:none}
+#fadebox{margin:2px 0 4px}#fadebox .r{justify-content:space-between}#curve{background:none;max-width:420px;height:172px;cursor:crosshair;margin:4px 0}#fadenote{margin:0}
+/* cards: .ch is a track on the tape, .tc is a tape in the playlist, .single is in the bin */
+.ch{width:58px}.tc{width:66px}.tc.on{background:#514e47}.card input[type=text]{width:48px;padding:1px 2px;text-align:center}.tc input[type=text]{width:52px}.tc input::placeholder{color:var(--fg)}
+.card .r{gap:1px;flex-wrap:nowrap}.ch .r button{width:17px;padding:0}.tc .r button{width:18px;padding:0}.tc .r.io button{width:30px;font-size:10px}.tc .r button.solo{width:auto;min-width:44px}.tc span{color:var(--dim);font-size:10px}
+.tc button.art{width:58px;padding:1px 0;font-size:10px}.tc.add{justify-content:center;gap:8px;position:sticky;right:0}.tc.add button{width:54px}.tc.add button:first-child{font-size:18px}
+.chip{width:44px;height:16px;padding:0}.plus{flex:none;width:34px;font-size:18px;position:sticky;right:0}
+.single{padding:3px 2px;cursor:grab;user-select:none;touch-action:pan-y;min-width:0}.single i{width:40px;height:16px;border:var(--edge);border-radius:2px}.single span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px}.single button{padding:0 6px;margin:0}
+.ghost{position:fixed;z-index:9;pointer-events:none;background:var(--metal);border:3px solid;border-radius:3px;padding:3px 8px}.slot{flex:none;width:4px;border-radius:2px;background:var(--lit);box-shadow:0 0 8px var(--lit)}
+/* boxes */
+dialog::backdrop{background:none}dialog .r{justify-content:flex-end}@media(min-width:781px){dialog{margin-right:12px}}
+#box{width:min(560px,94vw)}#box textarea{height:50vh;margin-bottom:6px}
+#singles{position:absolute;left:8px;top:8px;background:var(--metal)}#bin{position:fixed;left:12px;top:44px;margin:0;width:272px;padding:6px;z-index:3}
+#crate{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:236px;overflow-y:auto;color:var(--dim)}#crate:not(:has(.single)){display:block}
+#brush{position:fixed;left:12px;top:12px;margin:0;width:312px;padding:8px 12px;z-index:4}#cell{aspect-ratio:1;cursor:crosshair}#brush .r{justify-content:space-between;margin-top:6px}#brush label{margin:4px 0 0}#brush label span{width:34px}#brushnote{margin:4px 0 0}
+#paint{width:260px;padding:12px}#paint form{display:flex;flex-direction:column;gap:8px}#paint label{margin:0}#pnow{height:28px;border:var(--edge);border-radius:3px}
+#paint input[type=range]{height:14px;border:var(--edge);border-radius:3px}#paint input::-webkit-slider-thumb{width:9px;height:22px;border:2px solid #000;background:#eee}#paint input::-moz-range-thumb{width:7px;height:20px;border:2px solid #000;background:#eee}
 #cells{fill:none;stroke:#fff;stroke-width:1;stroke-dasharray:6 6;filter:drop-shadow(0 0 2px #000)}
+@media(max-width:780px){#view{flex-basis:100%;width:100%;height:48vh;z-index:1}aside{max-width:none}}
 </style></head><body>
 <div id="view"><canvas id="map"></canvas><canvas id="over"></canvas><svg id="rule"><path id="cells"/><line id="rline"/><text id="rtext"></text></svg><div id="tip" hidden></div><div id="cross"><i></i><i></i><b></b><b></b></div><button id="singles" title="tracks you have named">singles bin</button><div id="tools"><button id="scale">scale</button><button id="measure" aria-pressed="false">ruler</button></div></div>
 <aside>
@@ -89,25 +56,25 @@ select{font:inherit;color:var(--lit);background:#111;border:1px solid #000;borde
  <section class="rack"><h2>playback</h2><div class="play"><div class="knobs" id="playback"></div><div id="rolls"><span>reroll</span></div></div></section>
 </div>
 <section class="rack"><h2>playlist</h2>
- <div id="tabs"></div>
- <details open><summary id="tapehead"></summary><div id="tape"></div></details>
+ <div id="tabs" class="strip"></div>
+ <details open><summary id="tapehead"></summary><div id="tape" class="strip"></div></details>
  <div id="fadebox" hidden><div class="r"><h2 id="fadename"></h2><span><button id="fadeauto" title="biome edge back to where the fade is half way">auto edge</button> <button id="fadereset">reset</button> <button id="fadex" title="close">×</button></span></div>
-  <canvas id="curve" width="420" height="172"></canvas>
-  <div id="fadenote">drag the end dots for width. tap the line to add a point; drag a point off the box to delete it. bottom strip: drag to move where the biome switches.</div></div>
+  <canvas id="curve" class="well" width="420" height="172"></canvas>
+  <div id="fadenote" class="help">drag the end dots for width. tap the line to add a point; drag a point off the box to delete it. bottom strip: drag to move where the biome switches.</div></div>
  <input type="file" id="trackfile" accept=".csv,.txt,text/plain" hidden>
 </section>
 <section class="rack lfo"><h2>LFO</h2><div class="knobs" id="lfoknobs"></div><label>probe <select id="probe"></select></label></section>
 </aside>
 <dialog id="box"><h2>comma list (whole world)</h2><textarea id="csv" spellcheck="false"></textarea>
 <div class="r"><span id="boxmsg"></span><button id="apply">load from box</button><button id="copy">copy text</button><button id="boxx">close</button></div></dialog>
-<dialog id="bin"><div id="binbar"><h2>singles</h2><button id="binx" title="close">×</button></div><div id="crate"></div></dialog>
-<dialog id="brush"><div id="brushbar"><h2>compass paint · one 3000 block cell</h2><button id="brushx" title="close">×</button></div>
-<canvas id="cell" width="240" height="240"></canvas>
+<dialog id="bin"><div id="binbar" class="bar"><h2>singles</h2><button id="binx" title="close">×</button></div><div id="crate"></div></dialog>
+<dialog id="brush"><div id="brushbar" class="bar"><h2>compass paint · one 3000 block cell</h2><button id="brushx" title="close">×</button></div>
+<canvas id="cell" class="well" width="240" height="240"></canvas>
 <div class="r" id="modes"></div>
 <label><span>size</span><input type="range" id="bsize" min="1" max="6" step="0.5" value="2.5"></label>
 <label><span>flow</span><input type="range" id="bflow" min="1" max="10" step="1" value="4"></label>
 <div class="r" id="fills"></div>
-<div id="brushnote">light = high on the tape, dark = low. lines = where this tape changes track.</div></dialog>
+<div id="brushnote" class="help">light = high on the tape, dark = low. lines = where this tape changes track.</div></dialog>
 <dialog id="paint"><form method="dialog"><h2 id="pname"></h2><div id="pnow"></div>
 <label>H<input type="range" id="ph" min="0" max="360" step="any"></label>
 <label>S<input type="range" id="ps" min="0" max="100" step="any"></label>
@@ -510,7 +477,7 @@ $('paint').onclose=function(){if(this.returnValue!=='ok'){inked[1]=before;chip.s
 function stash([name,color]){if(name&&name!=='new'&&!BIN.some(b=>b[0]===name&&b[1]===color))BIN.push([name,color])}
 function drawBin(){
  $('crate').replaceChildren(...BIN.map((b,i)=>{
-  const dot=el('i',{}),card=el('div',{className:'single',title:b[0],onpointerdown(e){if(e.target.tagName!=='BUTTON'&&(e.pointerType==='mouse'||e.target.className==='grip'))pull(e,b)}},
+  const dot=el('i',{}),card=el('div',{className:'card single',title:b[0],onpointerdown(e){if(e.target.tagName!=='BUTTON'&&(e.pointerType==='mouse'||e.target.className==='grip'))pull(e,b)}},
    el('div',{className:'grip'}),dot,el('span',{textContent:b[0]}),el('button',{textContent:'×',title:'delete single',onclick(){BIN.splice(i,1);drawBin();changed()}}));
   dot.style.background=b[1];return card}));
  if(!BIN.length)$('crate').append('name a track and it lands here');
@@ -567,14 +534,14 @@ function build(keepCards){
  fillProbe();
  const keep=$('tape').scrollLeft;
  const shift=(i,d)=>{if(T[i+d])rearrange(()=>[T[i],T[i+d]]=[T[i+d],T[i]])};
- $('tape').replaceChildren(...T.flatMap((t,i)=>{const c=el('div',{className:'ch'},
+ $('tape').replaceChildren(...T.flatMap((t,i)=>{const c=el('div',{className:'card ch'},
   el('div',{className:'grip',title:'drag to reorder',onpointerdown:grab}),
   el('button',{className:'chip',title:'color',ariaLabel:t[0]+' color',onclick(){pick(t,this)}}),
   el('input',{type:'text',value:t[0],title:t[0],onfocus(){this.was=t[0]},oninput(){t[0]=this.value.replace(/[,\n]/g,' ');this.title=t[0];fillProbe();changed()},
    onchange(){if(this.was in S.heights)S.heights[t[0]]??=S.heights[this.was];this.was=t[0];c.querySelector('.y input').value=heightOf(t[0]);stash(t);drawBin();changed()}}),
   el('label',{className:'y',title:'ground height in the datapack (water is 63)'},'y',el('input',{type:'number',min:-50,max:250,value:heightOf(t[0]),
    onchange(){S.heights[t[0]]=Math.min(250,Math.max(-50,Math.round(+this.value||0)));T.forEach((e,j)=>{if(e[0]===t[0])$('tape').querySelector(`.ch[data-i="${j}"] .y input`).value=S.heights[t[0]]});changed()}})),
-  el('input',{type:'range',min:1,max:30,step:'any',value:t[2],ariaLabel:t[0]+' width',oninput(){t[2]=Math.round(this.value);changed()}}),
+  el('input',{type:'range',className:'fader',min:1,max:30,step:'any',value:t[2],ariaLabel:t[0]+' width',oninput(){t[2]=Math.round(this.value);changed()}}),
   el('div',{className:'r'},
    el('button',{textContent:'<',title:'move left',disabled:!i,onclick(){shift(i,-1)}}),
    el('button',{textContent:'×',title:'remove',disabled:T.length<2,onclick(){rearrange(()=>T.splice(i,1))}}),
@@ -594,10 +561,10 @@ function buildTapes(full){
  const pct=()=>{const sum=S.share.slice(0,n).reduce((a,v)=>a+v,0);$('tabs').querySelectorAll('[data-t] span').forEach((e,i)=>e.textContent=Math.round(100*S.share[i]/sum)+'%')};
  const btn=(textContent,title,onclick,disabled=false)=>el('button',{textContent,title,onclick,disabled});
  $('tabs').replaceChildren(...S.tracks.map((t,i)=>{
-  const share=el('input',{type:'range',min:1,max:30,step:'any',value:S.share[i],disabled:n<2,ariaLabel:label(i)+' share',oninput(){S.share[i]=Math.round(this.value);pct();changed()}});
+  const share=el('input',{type:'range',className:'fader',min:1,max:30,step:'any',value:S.share[i],disabled:n<2,ariaLabel:label(i)+' share',oninput(){S.share[i]=Math.round(this.value);pct();changed()}});
   meters[`s.${i}`]=v=>{if(share.isConnected)share.value=v};
   const move=d=>{const o=S.tracks.map((_,j)=>j);[o[i],o[i+d]]=[o[i+d],o[i]];reorder(o)};
-  const c=el('div',{className:'tc'+(i===cur?' on':''),title:label(i),onpointerdown(){pickTape(i)},onfocusin(){pickTape(i)}},
+  const c=el('div',{className:'card tc'+(i===cur?' on':''),title:label(i),onpointerdown(){pickTape(i)},onfocusin(){pickTape(i)}},
    el('div',{className:'grip',title:'drag to reorder',onpointerdown:dragTape}),
    ...(S.knob.dial_paint?[el('button',{className:'art',textContent:'painting',title:"open this tape's painting",onclick(){pickTape(i);openBrush()}})]:[]),
    el('input',{type:'text',value:S.names[i],placeholder:`tape ${i+1}`,maxLength:24,ariaLabel:'tape name',oninput(){S.names[i]=this.value.replace(/[,\n]/g,' ');c.title=label(i);build(true);changed()}}),
@@ -606,7 +573,7 @@ function buildTapes(full){
    el('div',{className:'r io'},btn('copy','duplicate this tape',()=>addTrack(structuredClone(S.tracks[i]),S.grid[i],S.names[i]),full),btn('save','save this tape on its own',()=>saveTape(i))),
    el('div',{className:'r'},el('button',{textContent:'solo',className:'solo',title:'show only this tape (the datapack follows)',ariaPressed:solo===i,disabled:n<2,onclick(){solo=solo===i?-1:i;pickTape(i);buildTapes(full);changed()}})));
   c.dataset.t=i;return c}),
-  el('div',{className:'tc add'},btn('+','new tape, starting with the same first track',()=>addTrack([structuredClone(S.tracks[cur][0]),['new','#888888',10]]),full),btn('load','add a saved tape',()=>$('trackfile').click(),full)));
+  el('div',{className:'card tc add'},btn('+','new tape, starting with the same first track',()=>addTrack([structuredClone(S.tracks[cur][0]),['new','#888888',10]]),full),btn('load','add a saved tape',()=>$('trackfile').click(),full)));
  pct();$('tabs').scrollLeft=at;
 }
 function pickTape(i){if(i!==cur){cur=i;build(true);changed()}}
